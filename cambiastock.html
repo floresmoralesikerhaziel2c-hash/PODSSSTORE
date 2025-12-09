@@ -1,0 +1,78 @@
+<!DOCTYPE HTML>
+<html lang="es">
+<link rel="stylesheet" href="style.css">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cambiar Stock</title>
+</head>
+<body>
+    <h1>Cambiar Stock</h1>
+
+    <label>AirPods 3ra Generación:</label>
+    <input type="number" id="ap3" placeholder="Nuevo stock"><br><br>
+
+    <label>AirPods 4ta Generación:</label>
+    <input type="number" id="ap4" placeholder="Nuevo stock"><br><br>
+
+    <label>Fundas:</label>
+    <input type="number" id="fundas" placeholder="Nuevo stock"><br><br>
+
+    <label>Magsafe:</label>
+    <input type="number" id="magsafe" placeholder="Nuevo stock"><br><br>
+
+    <label>Otros:</label>
+    <input type="number" id="otros" placeholder="Nuevo stock"><br><br>
+
+    <button onclick="guardar()">Guardar Cambios</button>
+    <a href="stock.html" class="Boton">Regresa al Stock!</a>
+
+    <script type="module">
+        import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js?esm'
+
+        const supabaseUrl = 'https://bawwrhjcxddutlnlxqru.supabase.co'
+        const supabaseKey = 'sb_publishable_wjw_09bjE6F6Skl6GE4BSA_0QsZCtnD'
+        const supabase = createClient(supabaseUrl, supabaseKey)
+
+        async function cargarStock() {
+            const { data, error } = await supabase
+                .from('productos')
+                .select('nombre, stock')
+
+            if (error) {
+                console.error("Error cargando stock:", error)
+                return
+            }
+
+            const get = (name) => data.find(p => p.nombre === name)?.stock || 0
+
+            document.getElementById("ap3").value = get("AirPods 3ra Gen")
+            document.getElementById("ap4").value = get("AirPods 4ta Gen")
+            document.getElementById("fundas").value = get("Fundas")
+            document.getElementById("magsafe").value = get("Magsafe")
+            document.getElementById("otros").value = get("Otros")
+        }
+
+        async function guardar() {
+            const updates = [
+                { nombre: "AirPods 3ra Gen", id: "ap3" },
+                { nombre: "AirPods 4ta Gen", id: "ap4" },
+                { nombre: "Fundas", id: "fundas" },
+                { nombre: "Magsafe", id: "magsafe" },
+                { nombre: "Otros", id: "otros" }
+            ]
+
+            for (const u of updates) {
+                await supabase
+                    .from('productos')
+                    .update({ stock: Number(document.getElementById(u.id).value) })
+                    .eq('nombre', u.nombre)
+            }
+
+            alert("Stock actualizado!")
+        }
+
+        window.onload = cargarStock
+    </script>
+</body>
+</html>
